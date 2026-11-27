@@ -8,6 +8,12 @@ Flujo automatizado en **n8n** que consulta diariamente el pronóstico meteoroló
 
 El proyecto está compuesto por dos workflows incluidos en la carpeta `/workflows`:
 
+### Flujo Principal (`Pronostico Tiempo Bogota`)
+![Flujo Principal Pronóstico Bogotá](images/workflow-principal.png)
+
+### Flujo Vigilante (`Alerta de Errores`)
+![Flujo Vigilante Alerta de Errores](images/workflow-errores.png)
+
 ### 1. `pronostico-tiempo-bogota.json` (Flujo Principal)
 * **Disparador Automático (`Schedule Trigger`):** Ejecuta el flujo todos los días a las **6:00 a. m.** (`America/Bogota`).
 * **Datos Meteorológicos (`HTTP Request`):** Consulta la API de [Open-Meteo](https://open-meteo.com) con coordenadas de Bogotá (`4.7110`, `-74.0721`), pronóstico a 2 días (`forecast_days=2`) y reintentos automáticos en caso de fallo (`3` intentos cada `5` segundos).
