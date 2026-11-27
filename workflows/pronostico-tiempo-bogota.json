@@ -1,0 +1,161 @@
+{
+  "name": "Pronostico Tiempo Bogota",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 16,
+              "triggerAtMinute": 35
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -400,
+        -64
+      ],
+      "id": "9c79698d-a41e-49c0-a4ed-0ad596457f79",
+      "name": "Disparador Automatico"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "latitude",
+              "value": "4.7110"
+            },
+            {
+              "name": "longitude",
+              "value": "-74.0721"
+            },
+            {
+              "name": "daily",
+              "value": "temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+            },
+            {
+              "name": "timezone",
+              "value": "America/Bogota"
+            },
+            {
+              "name": "forecast_days",
+              "value": "2"
+            },
+            {
+              "name": "hourly",
+              "value": "temperature_2m,precipitation_probability"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -176,
+        -64
+      ],
+      "id": "e0da834e-36f4-496b-96a3-0dcf0e33ee46",
+      "name": "Datos Meteorologicos",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "chatId": "9068878479",
+        "text": "=🌤️ Pronóstico para Bogotá mañana ({{ $json.fecha_manana }}):\n\n🌡️ Máxima: {{ $json.temp_max }} °C\n❄️ Mínima: {{ $json.temp_min }} °C\n☔ Lluvia máx.: {{ $json.lluvia_max }} %\n\n🕒 Detalle por horas:\n{{ $json.pronostico_horas }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        -64
+      ],
+      "id": "9d074711-a11e-4b2e-99f6-acb19fee5e2f",
+      "name": "Envio Pronostico Tiempo",
+      "webhookId": "7d47c162-e634-449e-b885-9b862f771085",
+      "credentials": {
+        "telegramApi": {
+          "id": "vJ4eB6YBgQkh5iu0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nconst horasClave = Array.of(30, 33, 36, 39, 42, 45);\n\nconst resumenHoras = horasClave.map(i => {\n  const hora = data.hourly.time[i].split('T').at(1);\n  const temp = data.hourly.temperature_2m[i];\n  const lluvia = data.hourly.precipitation_probability[i];\n  const icono = lluvia >= 50 ? '🌧️' : (lluvia >= 25 ? '⛅' : '☀️');\n\n  return icono + ' ' + hora + ' — ' + temp + '°C (☔ ' + lluvia + '%)';\n}).join('\\n');\n\nreturn Array.of({\n  json: {\n    fecha_manana: data.daily.time.at(1),\n    temp_max: data.daily.temperature_2m_max.at(1),\n    temp_min: data.daily.temperature_2m_min.at(1),\n    lluvia_max: data.daily.precipitation_probability_max.at(1),\n    pronostico_horas: resumenHoras\n  }\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        -64
+      ],
+      "id": "83e9f3bd-f43f-4ca1-b663-f7de243a497a",
+      "name": "Formateo Horas"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Disparador Automatico": {
+      "main": [
+        [
+          {
+            "node": "Datos Meteorologicos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos Meteorologicos": {
+      "main": [
+        [
+          {
+            "node": "Formateo Horas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formateo Horas": {
+      "main": [
+        [
+          {
+            "node": "Envio Pronostico Tiempo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "America/Bogota",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "xFQk4zegDWjsM1Mm"
+  },
+  "versionId": "5e89c56e-08c2-4a10-8ecc-111a17a26fec",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "93c3ce89d4c0c172ace77673486cd5c24ddcff6292b692481b873d2ab9aa5f89"
+  },
+  "nodeGroups": [],
+  "id": "Omw3nDvKUNP3JWbN",
+  "tags": []
+}
